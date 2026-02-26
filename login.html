@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>เข้าสู่ระบบ - Memory Map</title>
+
+<style>
+body {
+  font-family: "Prompt", sans-serif;
+  background: linear-gradient(135deg, #6dd5fa, #2980b9);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  height: 100vh;
+}
+.container {
+  background: #fff;
+  padding: 30px;
+  border-radius: 16px;
+  width: 350px;
+  text-align: center;
+}
+input, button {
+  width: 100%;
+  margin: 8px 0;
+  padding: 10px;
+  border-radius: 8px;
+  border: 1px solid #ccc;
+}
+button {
+  background: #4f6bed;
+  color: white;
+  border: none;
+  cursor: pointer;
+}
+button:hover { background: #3b54c5; }
+#statusMsg { margin-top: 10px; }
+</style>
+</head>
+
+<body>
+<div class="container">
+  <h2>เข้าสู่ระบบ</h2>
+  <input type="email" id="email" placeholder="อีเมล">
+  <input type="password" id="password" placeholder="รหัสผ่าน">
+  <button id="loginBtn">เข้าสู่ระบบ</button>
+  <p>ยังไม่มีบัญชี? <a href="register.html">สมัครสมาชิก</a></p>
+  <p id="statusMsg"></p>
+</div>
+
+<script type="module">
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/9.23.0/firebase-app.js";
+  import { getAuth, signInWithEmailAndPassword } from "https://www.gstatic.com/firebasejs/9.23.0/firebase-auth.js";
+
+  // 🔥 ใส่ Firebase config ของปลายจริงตรงนี้
+  const firebaseConfig = {
+    apiKey: "APIKEYของจริง",
+    authDomain: "memorymap-app.firebaseapp.com",
+    projectId: "memorymap-app",
+    storageBucket: "memorymap-app.appspot.com",
+    messagingSenderId: "ตัวเลขจริง",
+    appId: "appIdจริง"
+  };
+
+  const app = initializeApp(firebaseConfig);
+  const auth = getAuth(app);
+
+  const email = document.getElementById("email");
+  const password = document.getElementById("password");
+  const statusMsg = document.getElementById("statusMsg");
+
+  document.getElementById("loginBtn").addEventListener("click", () => {
+    statusMsg.textContent = "กำลังเข้าสู่ระบบ...";
+
+    signInWithEmailAndPassword(auth, email.value, password.value)
+      .then((userCredential) => {
+        localStorage.setItem("loggedInUser", userCredential.user.email);
+        statusMsg.textContent = "เข้าสู่ระบบสำเร็จ กำลังเปลี่ยนหน้า...";
+
+        setTimeout(() => {
+          window.location.replace("payment.html");
+        }, 800);
+      })
+      .catch((error) => {
+        statusMsg.textContent = "❌ " + error.message;
+      });
+  });
+</script>
+</body>
+</html>
